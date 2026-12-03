@@ -1,0 +1,10 @@
+name: conv_rate
+title: 升级转化率
+expression: SUM(upgrades) * 100.0 / NULLIF(SUM(active_users), 0)
+source: fact_usage
+unit: "%"
+aliases: [转化率, 付费转化率, 升级率]
+description: 升级订单数占活跃用户数的比例，单位百分比。
+dimensions: [plan, channel, region]
+precision: 2
+additive: false

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.idea/
+*.db
+data/chatbi.db
+log/
+.pytest_cache/
+*.log

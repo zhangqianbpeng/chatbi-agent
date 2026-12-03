@@ -1,0 +1,8 @@
+name: active_users
+title: 活跃用户数
+expression: SUM(active_users)
+source: fact_usage
+unit: 人日
+aliases: [活跃用户, DAU, 日活, 用户数, 活跃数, 活跃人数]
+description: 统计周期内每日活跃用户数之和，单位人日。日活口径为当日有任意功能调用行为的账号。
+dimensions: [plan, channel, region]

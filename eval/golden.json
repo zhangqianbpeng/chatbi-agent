@@ -1,0 +1,20 @@
+[
+  {"question": "企业版2024年6月的收入", "expect": {"metrics": ["revenue"], "filters": {"plan": "企业版"}, "start": "2024-06-01", "end": "2024-06-30", "grain": "month"}},
+  {"question": "各套餐11月的收入", "expect": {"metrics": ["revenue"], "dimensions": ["plan"], "start": "2024-11-01", "end": "2024-11-30", "grain": "month"}},
+  {"question": "官网渠道的活跃用户数", "expect": {"metrics": ["active_users"], "filters": {"channel": "官网"}}},
+  {"question": "收入前3的套餐", "expect": {"metrics": ["revenue"], "dimensions": ["plan"], "limit": 3}},
+  {"question": "人均收入最高的套餐", "expect": {"metrics": ["arpu"], "dimensions": ["plan"], "limit": 1}},
+  {"question": "华东地区的升级订单数", "expect": {"metrics": ["upgrades"], "filters": {"region": "华东"}}},
+  {"question": "各区域2024年12月的收入", "expect": {"metrics": ["revenue"], "dimensions": ["region"], "start": "2024-12-01", "end": "2024-12-31"}},
+  {"question": "销售渠道的会话数", "expect": {"metrics": ["sessions"], "filters": {"channel": "销售"}}},
+  {"question": "合作伙伴的升级转化率", "expect": {"metrics": ["conv_rate"], "filters": {"channel": "合作伙伴"}}},
+  {"question": "上周的会话数", "expect": {"metrics": ["sessions"], "start": "2024-12-23", "end": "2024-12-29"}},
+  {"question": "本月的收入", "expect": {"metrics": ["revenue"], "start": "2024-12-01", "end": "2024-12-31"}},
+  {"question": "近7天的升级订单数", "expect": {"metrics": ["upgrades"], "start": "2024-12-25", "end": "2024-12-31"}},
+  {"question": "2024年的收入", "expect": {"metrics": ["revenue"], "start": "2024-01-01", "end": "2024-12-31", "grain": "month"}},
+  {"question": "专业版近三个月收入趋势", "expect": {"metrics": ["revenue"], "filters": {"plan": "专业版"}, "start": "2024-10-01", "end": "2024-12-31", "grain": "day"}},
+  {"question": "免费版2024年11月的会话数", "expect": {"metrics": ["sessions"], "filters": {"plan": "免费版"}, "start": "2024-11-01", "end": "2024-11-30"}},
+  {"question": "什么是ARPU", "expect": {"intent": "knowledge"}},
+  {"question": "你好", "expect": {"intent": "chitchat"}},
+  {"question": "2024年6月企业版的收入", "expect": {"metrics": ["revenue"], "filters": {"plan": "企业版"}, "start": "2024-06-01", "end": "2024-06-30"}}
+]

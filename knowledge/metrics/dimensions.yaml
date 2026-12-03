@@ -1,0 +1,18 @@
+dimensions:
+  - name: plan
+    column: plan
+    title: 套餐
+    aliases: [套餐, 版本, 产品版本, 订阅套餐]
+    values: [免费版, 专业版, 企业版]
+
+  - name: channel
+    column: channel
+    title: 渠道
+    aliases: [渠道, 来源, 获客渠道]
+    values: [官网, 销售, 合作伙伴]
+
+  - name: region
+    column: region
+    title: 区域
+    aliases: [区域, 地区, 大区, 地域]
+    values: [华东, 华北, 华南, 西南]

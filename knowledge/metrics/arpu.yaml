@@ -1,0 +1,11 @@
+name: arpu
+title: 人均收入
+expression: SUM(revenue) / NULLIF(SUM(active_users), 0)
+source: fact_usage
+unit: 元
+aliases: [ARPU, 人均产值, 人均消费, 人均贡献]
+description: 收入除以活跃用户数，反映单个活跃用户贡献的收入。
+dimensions: [plan, channel, region]
+precision: 2
+# 比率型指标不可跨时间累加，求"总计"没有意义
+additive: false

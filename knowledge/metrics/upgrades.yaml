@@ -1,0 +1,8 @@
+name: upgrades
+title: 升级订单数
+expression: SUM(upgrades)
+source: fact_usage
+unit: 单
+aliases: [升级数, 升级订单, 付费转化数, 转化数, 开通数]
+description: 统计周期内由低版本升级到高版本的订单笔数，不含退款。
+dimensions: [plan, channel, region]

@@ -1,0 +1,24 @@
+# ---------- 必需（实际只有 PyYAML，本机已自带） ----------
+PyYAML>=6.0
+
+# ---------- 可选：Web 框架版界面（本项目默认用标准库，不需要） ----------
+# fastapi>=0.104
+# uvicorn>=0.23
+# gradio>=4.12
+
+# ---------- 可选：LangChain / LangGraph 后端（chatbi/integrations） ----------
+# langgraph>=0.2
+# langchain-core>=0.3
+# langchain-openai>=0.2
+
+# ---------- 可选：LlamaIndex 对照组 ----------
+# llama-index-core>=0.11
+# llama-index-llms-openai>=0.2
+# sqlalchemy>=2.0
+
+# ---------- 可选：向量检索升级（替换内置的关键词检索） ----------
+# sentence-transformers>=2.2
+# faiss-cpu>=1.7
+
+# ---------- 开发 ----------
+# pytest>=7.4

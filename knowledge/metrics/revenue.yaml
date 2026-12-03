@@ -1,0 +1,9 @@
+name: revenue
+title: 收入
+expression: SUM(revenue)
+source: fact_usage
+unit: 元
+aliases: [营收, 销售额, 流水, 收入金额]
+description: 统计周期内确认的订阅收入合计，单位元，不含税。
+dimensions: [plan, channel, region]
+precision: 2

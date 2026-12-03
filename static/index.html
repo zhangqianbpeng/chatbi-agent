@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Langchain-ChatBI · 指标语义层</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2a3240;
+    --text:#e6edf3; --muted:#8b949e; --brand:#388bfd; --ok:#3fb950; --warn:#d29922; --err:#f85149;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+
+  header{display:flex;align-items:center;justify-content:space-between;
+         padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600}
+  .logo{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#388bfd,#a371f7)}
+  .brand small{color:var(--muted);font-weight:400;margin-left:4px}
+  .tools{display:flex;gap:8px;align-items:center}
+  .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);
+         padding:3px 10px;border-radius:999px;background:var(--panel2)}
+  .badge.on{color:var(--ok);border-color:#1f4d2a}
+  .badge.btn{cursor:pointer}
+  .badge.btn:hover{color:var(--text);border-color:var(--brand)}
+
+  .body{display:grid;grid-template-columns:280px 1fr;min-height:0}
+  aside{border-right:1px solid var(--line);background:var(--panel);
+        padding:16px 14px;overflow:auto}
+  main{display:flex;flex-direction:column;min-height:0;padding:14px 18px 12px}
+
+  .sec{margin-bottom:18px}
+  .sec h3{margin:0 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);
+          font-weight:600;text-transform:uppercase}
+  .metric{padding:6px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+          display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .metric:hover{background:var(--panel2);border-color:var(--line)}
+  .metric .u{color:var(--muted);font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;color:var(--muted);border:1px solid var(--line);
+        background:var(--panel2);padding:4px 9px;border-radius:999px;cursor:pointer}
+  .chip:hover{color:var(--text);border-color:var(--brand)}
+  .kv{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:3px 0}
+  .kv b{color:var(--text);font-weight:500}
+
+  /* 输入区固定在底部 */
+  .ask{display:flex;gap:10px;flex:none;padding-top:12px;margin-top:8px;
+       border-top:1px solid var(--line);background:var(--bg)}
+  input[type=text]{flex:1;background:var(--panel);border:1px solid var(--line);
+    color:var(--text);padding:11px 14px;border-radius:10px;font-size:14px;outline:none}
+  input[type=text]:focus{border-color:var(--brand)}
+  button{background:var(--brand);color:#fff;border:0;padding:11px 22px;
+         border-radius:10px;font-size:14px;cursor:pointer}
+  button:disabled{opacity:.45;cursor:default}
+
+  /* 关键：整块对话区占满剩余高度并自己滚动 */
+  #feed{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:24px}
+
+  .turn{margin-bottom:26px}
+  .q{margin:0 0 10px;padding:10px 14px;border-radius:10px;background:var(--panel2);
+     border-left:3px solid var(--brand);white-space:pre-wrap}
+  .a{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:var(--panel);
+     border:1px solid var(--line);white-space:pre-wrap;font-size:14.5px;line-height:1.75}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:12px 14px;margin-bottom:10px}
+  .card h4{margin:0 0 8px;font-size:11px;letter-spacing:1px;color:var(--muted);
+           font-weight:600;text-transform:uppercase}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500}
+  .tbl{max-height:240px;overflow:auto}
+  pre{background:var(--panel2);padding:11px 13px;border-radius:8px;overflow:auto;
+      font-size:12px;color:#c9d1d9;margin:0}
+  canvas{width:100%;height:240px;display:block}
+  .steps{display:flex;flex-direction:column;gap:5px;font-size:12px}
+  .step{display:flex;gap:8px;align-items:baseline}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none;margin-top:5px}
+  .dot.warn{background:var(--warn)} .dot.err{background:var(--err)}
+  .step .n{min-width:96px}
+  .step .m{color:var(--muted)}
+  .empty{color:var(--muted);font-size:13px}
+  .row2{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+  @media(max-width:980px){.body{grid-template-columns:1fr}aside{display:none}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="logo"></span>Langchain-ChatBI<small>指标语义层</small></div>
+    <div class="tools">
+      <span class="badge" id="status">加载中…</span>
+      <span class="badge btn" id="reset">新会话</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <aside>
+      <div class="sec"><h3>指标</h3><div id="metrics"><span class="empty">加载中…</span></div></div>
+      <div class="sec"><h3>示例</h3><div class="chips" id="chips"></div></div>
+      <div class="sec">
+        <h3>会话</h3>
+        <div class="kv"><span>轮次</span><b id="turn">0</b></div>
+        <div class="kv"><span>会话 ID</span><b id="sid">—</b></div>
+        <div class="kv"><span>本次耗时</span><b id="cost">—</b></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="feed">
+        <div class="a"><span class="empty">从左侧点一个指标，或直接输入问题。</span></div>
+      </div>
+      <div class="ask">
+        <input id="q" type="text" placeholder="例如：各套餐上个月的收入 / 企业版 2024 年 6 月的人均收入" autocomplete="off" />
+        <button id="go">提问</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const colors = ["#388bfd", "#3fb950", "#d29922", "#f778ba", "#a371f7", "#39c5cf"];
+let sessionId = null;
+let turn = 0;
+
+const EXAMPLES = [
+  "各套餐上个月的收入",
+  "收入前3的套餐",
+  "各区域的升级转化率",
+  "专业版近三个月收入趋势",
+  "各套餐收入的趋势",
+  "什么是ARPU",
+  "活跃用户数和会话数的区别"
+];
+
+EXAMPLES.forEach((t) => {
+  const el = document.createElement("span");
+  el.className = "chip"; el.textContent = t;
+  el.onclick = () => { $("q").value = t; ask(); };
+  $("chips").appendChild(el);
+});
+
+async function loadStatus() {
+  try {
+    const d = await (await fetch("/api/metrics")).json();
+    $("status").textContent = `${d.metrics.length} 个指标 · LLM ${d.llm_enabled ? "已接入" : "未配置"}`;
+    $("status").className = "badge" + (d.llm_enabled ? " on" : "");
+    const box = $("metrics"); box.innerHTML = "";
+    d.metrics.forEach((m) => {
+      const el = document.createElement("div");
+      el.className = "metric";
+      el.innerHTML = `<span>${esc(m.title)}</span><span class="u">${esc(m.unit || m.name)}</span>`;
+      el.title = m.description || "";
+      el.onclick = () => { $("q").value = `各套餐上个月的${m.title}`; $("q").focus(); };
+      box.appendChild(el);
+    });
+  } catch (e) { $("status").textContent = "服务异常"; }
+}
+
+async function ask() {
+  const q = $("q").value.trim();
+  if (!q) return;
+  $("go").disabled = true;
+
+  const feed = $("feed");
+  if (feed.dataset.welcome !== "1") { feed.innerHTML = ""; feed.dataset.welcome = "1"; }
+
+  const turnEl = document.createElement("div");
+  turnEl.className = "turn";
+  const qEl = document.createElement("div");
+  qEl.className = "q"; qEl.textContent = q;
+  const aEl = document.createElement("div");
+  aEl.className = "a"; aEl.textContent = "思考中…";
+  turnEl.appendChild(qEl); turnEl.appendChild(aEl);
+  feed.appendChild(turnEl);
+  feed.scrollTop = feed.scrollHeight;
+
+  try {
+    const resp = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, session_id: sessionId })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "请求失败");
+    sessionId = data.session_id || null;
+    turn = data.turn || turn + 1;
+    $("turn").textContent = turn;
+    $("sid").textContent = sessionId ? sessionId.slice(0, 8) : "—";
+    $("cost").textContent = (data.elapsed_ms || 0) + " ms";
+    aEl.textContent = data.text || "（无回答）";
+    buildCards(turnEl, data);
+  } catch (e) {
+    aEl.textContent = "出错了：" + e.message;
+  } finally {
+    $("go").disabled = false;
+    $("q").value = "";
+    feed.scrollTop = feed.scrollHeight;
+  }
+}
+
+function buildCards(root, d) {
+  // 图表
+  if (d.chart) {
+    const card = el("div", "card");
+    card.appendChild(el("h4", null, "图表"));
+    const cv = document.createElement("canvas");
+    card.appendChild(cv);
+    root.appendChild(card);
+    drawChart(cv, d.chart);
+  }
+
+  // 表格 + 轨迹
+  const hasTable = d.columns && d.rows && d.rows.length;
+  if (hasTable || (d.steps && d.steps.length)) {
+    const row = el("div", "row2");
+    if (hasTable) {
+      const card = el("div", "card");
+      card.appendChild(el("h4", null, `结果数据（${d.rows.length} 行）`));
+      card.appendChild(buildTable(d.columns, d.rows));
+      row.appendChild(card);
+    }
+    if (d.steps && d.steps.length) {
+      const card = el("div", "card");
+      card.appendChild(el("h4", null, "执行轨迹"));
+      card.appendChild(buildSteps(d.steps));
+      row.appendChild(card);
+    }
+    root.appendChild(row);
+  }
+
+  // SQL
+  if (d.sql) {
+    const card = el("div", "card");
+    card.appendChild(el("h4", null, "SQL（由 DSL 确定性编译）"));
+    card.appendChild(el("pre", null, d.sql));
+    root.appendChild(card);
+  }
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = text;
+  return n;
+}
+
+function buildTable(columns, rows) {
+  const wrap = el("div", "tbl");
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const tr = document.createElement("tr");
+  columns.forEach((c) => tr.appendChild(el("th", null, c)));
+  thead.appendChild(tr); table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  rows.slice(0, 200).forEach((r) => {
+    const t = document.createElement("tr");
+    r.forEach((v) => t.appendChild(el("td", null, fmtCell(v))));
+    tbody.appendChild(t);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function buildSteps(steps) {
+  const box = el("div", "steps");
+  steps.forEach((s) => {
+    const row = el("div", "step");
+    const dot = el("span", "dot" + (s.status === "ok" ? "" : (s.status === "error" ? " err" : " warn")));
+    row.appendChild(dot);
+    row.appendChild(el("span", "n", s.name));
+    row.appendChild(el("span", "m", `${s.status} · ${s.ms}ms · ${s.detail || ""}`));
+    box.appendChild(row);
+  });
+  return box;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function fmtCell(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number" && !Number.isInteger(v))
+    return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  if (typeof v === "number") return v.toLocaleString();
+  return String(v);
+}
+
+function drawChart(cv, cfg) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 600, H = 240;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 60, r: 16, t: 22, b: 34 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const xs = cfg.x || [], series = cfg.series || [];
+  let max = 0;
+  series.forEach((s) => s.data.forEach((v) => { if (v > max) max = v; }));
+  if (!isFinite(max) || max <= 0) max = 1;
+
+  ctx.font = "11px -apple-system,Segoe UI,sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + (ih * i) / 4;
+    ctx.strokeStyle = "#2a3240"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = "#8b949e";
+    ctx.fillText(shortNum(max * (1 - i / 4)), 6, y + 4);
+  }
+
+  const step = Math.max(1, Math.ceil(xs.length / 10));
+  ctx.textAlign = "center"; ctx.fillStyle = "#8b949e";
+  xs.forEach((label, i) => {
+    if (i % step !== 0) return;
+    const x = pad.l + (xs.length === 1 ? iw / 2 : (iw * i) / (xs.length - 1));
+    ctx.fillText(String(label).slice(0, 10), x, H - 12);
+  });
+  ctx.textAlign = "left";
+
+  if (cfg.type === "bar") {
+    const groupW = iw / Math.max(1, xs.length);
+    const barW = Math.max(6, (groupW * 0.7) / series.length);
+    series.forEach((s, si) => {
+      ctx.fillStyle = colors[si % colors.length];
+      s.data.forEach((v, i) => {
+        const h = (v / max) * ih;
+        const x = pad.l + groupW * i + groupW * 0.15 + si * barW;
+        ctx.fillRect(x, pad.t + ih - h, barW - 2, h);
+      });
+    });
+  } else {
+    series.forEach((s, si) => {
+      ctx.strokeStyle = colors[si % colors.length];
+      ctx.lineWidth = 2; ctx.beginPath();
+      let started = false;
+      s.data.forEach((v, i) => {
+        if (v === null || v === undefined) return;
+        const x = pad.l + (xs.length === 1 ? iw / 2 : (iw * i) / (xs.length - 1));
+        const y = pad.t + ih - (v / max) * ih;
+        if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
+      });
+      ctx.stroke();
+    });
+  }
+
+  let lx = pad.l;
+  series.forEach((s, si) => {
+    ctx.fillStyle = colors[si % colors.length];
+    ctx.fillRect(lx, 6, 9, 9);
+    ctx.fillStyle = "#e6edf3";
+    ctx.fillText(s.name + (s.unit ? `(${s.unit})` : ""), lx + 13, 14);
+    lx += ctx.measureText(s.name).width + 70;
+  });
+}
+
+function shortNum(v) {
+  if (v >= 1e8) return (v / 1e8).toFixed(1) + "亿";
+  if (v >= 1e4) return (v / 1e4).toFixed(1) + "万";
+  return Math.round(v).toString();
+}
+
+$("go").onclick = ask;
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+$("reset").onclick = () => {
+  sessionId = null; turn = 0;
+  $("turn").textContent = "0"; $("sid").textContent = "—"; $("cost").textContent = "—";
+  const feed = $("feed");
+  feed.innerHTML = '<div class="a"><span class="empty">已开启新会话。</span></div>';
+  feed.dataset.welcome = "";
+};
+loadStatus();
+</script>
+</body>
+</html>

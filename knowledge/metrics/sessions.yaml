@@ -1,0 +1,8 @@
+name: sessions
+title: 会话数
+expression: SUM(sessions)
+source: fact_usage
+unit: 次
+aliases: [会话次数, 使用次数, 访问次数, 调用次数]
+description: 统计周期内用户发起的使用会话总数，30 分钟无操作视为会话结束。
+dimensions: [plan, channel, region]
