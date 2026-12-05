@@ -1,4 +1,4 @@
-"""Langchain-ChatBI 启动入口。
+"""chatbi-agent 启动入口。
 
     python main_webui.py                      启动 Web 界面（默认 http://127.0.0.1:8080）
     python main_webui.py --port 9000          指定端口
@@ -45,7 +45,7 @@ def _check_env() -> list[str]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="main_webui.py",
-        description="Langchain-ChatBI：基于指标语义层的对话式数据分析",
+        description="chatbi-agent：基于指标语义层的对话式数据分析",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="示例：\n  python main_webui.py\n  python main_webui.py \"各套餐上个月的收入\"\n"
                "  python main_webui.py -i\n",

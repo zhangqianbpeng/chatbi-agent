@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from datetime import date
 
 from query_data.query import UnsafeSQLError, guard

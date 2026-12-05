@@ -1,4 +1,4 @@
-﻿"""LangChain / LangGraph 完整实现（可选依赖）。
+"""LangChain / LangGraph 完整实现（可选依赖）。
 
     pip install langchain-core langchain-openai langchain-community langgraph sqlalchemy
 

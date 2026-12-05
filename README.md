@@ -1,4 +1,4 @@
-# Langchain-ChatBI · 指标语义层版
+# chatbi-agent · 指标语义层驱动的对话式数据分析
 
 > 基于 [dynamiclu/Langchain-ChatBI](https://github.com/dynamiclu/Langchain-ChatBI) 的思路二开：
 > 保留"自然语言问数"的目标和工程骨架，把核心链路重写成 **指标语义层 + Agent 编排**。
@@ -48,7 +48,7 @@ PyCharm：打开项目 → 解释器选本机 Python → 右键 `main_webui.py` 
 ## 目录结构
 
 ```
-Langchain-ChatBI/
+chatbi-agent/
 ├── chains/                  # 链路层
 │   ├── chatbi_chain.py        Agent 状态机（意图→解析→编译→执行→生成）
 │   ├── intent.py              意图识别 + 槽位抽取（规则）

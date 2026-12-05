@@ -1,4 +1,4 @@
-﻿"""评测脚本：跑 golden set，输出字段级准确率和端到端口径。
+"""评测脚本：跑 golden set，输出字段级准确率和端到端口径。
 
     python -m eval.run_eval            # 纯规则解析
     python -m eval.run_eval --llm      # 用大模型解析（需配置 API Key）
