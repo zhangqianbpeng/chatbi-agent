@@ -41,33 +41,45 @@ def _configure() -> None:
 # 1) LLM 与数据库
 # ==========================================================================
 def build_llm(temperature: float = 0.0):
-    """优先用 OpenAILike（能接任意 OpenAI 兼容服务）。
+    """构造一个能接任意 OpenAI 兼容服务的 LLM。
 
-    注意：`llama_index.llms.openai.OpenAI` 会校验模型名必须是 OpenAI 自家模型，
-    传 deepseek-chat 会直接报 "Unknown model"。所以这里优先走 OpenAILike。
+    LlamaIndex 和 LangChain 在这里的设计不同：
+      - LangChain 的 ChatOpenAI 只把 model 字符串透传给服务端，不校验，所以
+        传 deepseek-chat 直接能用；
+      - LlamaIndex 的 OpenAI 需要 llm.metadata 来算 token 预算（上下文窗口），
+        而 metadata 会去 openai_modelname_to_contextsize() 查表，
+        deepseek-chat 不在表里就抛 ValueError。
+
+    最干净的修法不是装 OpenAILike，而是**覆盖 metadata 属性**，自己声明窗口大小，
+    这样零额外依赖，也不会在别的组件里再炸一次。
     """
     _require("llama_index.llms.openai", "pip install llama-index-llms-openai")
+    from llama_index.core.base.llms.types import LLMMetadata
+    from llama_index.llms.openai import OpenAI
+
+    context_window = int(getattr(config, "LLM_CONTEXT_WINDOW", 0) or 32000)
+
+    class CompatibleOpenAI(OpenAI):
+        """跳过 OpenAI 模型名白名单，直接把窗口大小告诉框架。"""
+
+        @property
+        def metadata(self) -> LLMMetadata:
+            return LLMMetadata(
+                context_window=context_window,
+                num_output=4096,
+                is_chat_model=True,
+                is_function_calling_model=True,
+                model_name=self.model,
+            )
+
+    kwargs = dict(model=config.LLM_MODEL, temperature=temperature,
+                  api_base=config.LLM_BASE_URL, api_key=config.LLM_API_KEY)
     try:
-        from llama_index.llms.openai_like import OpenAILike
-
-        return OpenAILike(
-            model=config.LLM_MODEL,
-            api_base=config.LLM_BASE_URL,
-            api_key=config.LLM_API_KEY,
-            is_chat_model=True,
-            context_window=32000,
-            temperature=temperature,
-        )
-    except ImportError:
-        # 没装 openai-like：退化成原生 OpenAI 类（只适合真 OpenAI 模型）
-        from llama_index.llms.openai import OpenAI
-
-        kwargs = dict(model=config.LLM_MODEL, temperature=temperature,
-                      api_base=config.LLM_BASE_URL)
-        try:
-            return OpenAI(api_key=config.LLM_API_KEY, **kwargs)
-        except TypeError:
-            return OpenAI(**kwargs)
+        return CompatibleOpenAI(**kwargs)
+    except TypeError:
+        # 极老版本不接受 api_key 关键字
+        kwargs.pop("api_key", None)
+        return CompatibleOpenAI(**kwargs)
 
 
 def build_sql_database(db_path: str | None = None, tables: list[str] | None = None):
