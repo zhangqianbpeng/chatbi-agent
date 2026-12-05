@@ -1,9 +1,8 @@
 # chatbi-agent · 指标语义层驱动的对话式数据分析
 
-> 基于 [dynamiclu/Langchain-ChatBI](https://github.com/dynamiclu/Langchain-ChatBI) 的思路二开：
-> 保留"自然语言问数"的目标和工程骨架，把核心链路重写成 **指标语义层 + Agent 编排**。
+一个能用自然语言查业务指标的 Agent。核心主张：
 
-核心主张：**不让大模型直接写 SQL，而是让它填「语义查询 DSL」，再由确定性编译器生成 SQL。**
+**不让大模型直接写 SQL，而是让它填「语义查询 DSL」，再由确定性编译器生成 SQL。**
 口径可控、结果可测、出错可定位。
 
 ---
