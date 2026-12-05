@@ -10,16 +10,38 @@
 
 ## 快速开始
 
+### 第一次拿到代码（clone 后必做）
+
 ```powershell
-python main_webui.py                          # 启动 Web 界面 → http://127.0.0.1:8080
+git clone https://github.com/zhangqianbpeng/chatbi-agent.git
+cd chatbi-agent
+
+python main_webui.py --seed      # ① 生成演示数据库（data/chatbi.db）
+python main_webui.py             # ② 启动，浏览器打开 http://127.0.0.1:8080
+```
+
+> 仓库里**不含** `data/chatbi.db`（二进制文件不入库），所以必须先跑一次 `--seed`，它会用固定随机种子生成 13,176 行 2024 年全年的 SaaS 演示数据。
+
+### 配置大模型（可选）
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env，填入 CHATBI_LLM_API_KEY
+```
+
+不配也能跑，走规则解析；配了自动切换到语义解析。
+
+### 日常命令
+
+```powershell
+python main_webui.py                          # 启动 Web 界面（默认 8080）
 python main_webui.py "各套餐上个月的收入"      # 单次问答
 python main_webui.py -i                       # 命令行交互
+python main_webui.py --port 9000              # 换端口
 python main_webui.py --seed                   # 重建演示数据
 ```
 
-默认**不需要 API Key**（走规则解析），配上 Key 自动升级为大模型解析。
-
-PyCharm：打开项目 → 解释器选 `D:\Anaconda\python.exe` → 右键 `main_webui.py` → Run。
+PyCharm：打开项目 → 解释器选本机 Python → 右键 `main_webui.py` → Run。
 
 ---
 
